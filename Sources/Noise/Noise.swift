@@ -60,7 +60,7 @@ extension Noise {
     public func value(at point: Point<N, Scalar>, cache: inout Cache) -> Scalar {
         value(at: point) { cell, corner in
             if corner == 0, !cache.holds(cell, of: seed) {
-                cache.fill(cell, of: seed) { corner in gradient(at: Self.corner(corner, of: cell)) }
+                cache.fill(cell, of: seed) { corner in gradient(at: Self.corner(Ordinal(UInt(corner)), of: cell)) }
             }
             return cache.gradients[corner]
         }
@@ -105,12 +105,18 @@ extension Noise {
 
     /// The lattice point of a cell's corner: one higher along each axis whose bit is set in `corner`.
     @inlinable
-    public static func corner(_ corner: Int, of cell: Vector<N, UInt32>) -> Vector<N, UInt32> {
+    public static func corner(_ corner: Ordinal, of cell: Vector<N, UInt32>) -> Vector<N, UInt32> {
         var lattice = cell
         (0..<N).forEach { axis in
-            if (corner >> axis) & 1 == 1 { lattice[axis] = cell[axis] &+ 1 }
+            if (corner.rawValue >> axis) & 1 == 1 { lattice[axis] = cell[axis] &+ 1 }
         }
         return lattice
+    }
+
+    @available(*, deprecated, message: "rewrite: corner(Ordinal(UInt($0)), of: $1)")
+    @inlinable
+    public static func corner(_ corner: Int, of cell: Vector<N, UInt32>) -> Vector<N, UInt32> {
+        Self.corner(Ordinal(UInt(corner)), of: cell)
     }
 
     @inlinable
