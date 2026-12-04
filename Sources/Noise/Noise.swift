@@ -108,7 +108,7 @@ extension Noise {
     public static func corner(_ corner: Ordinal, of cell: Vector<N, UInt32>) -> Vector<N, UInt32> {
         var lattice = cell
         (0..<N).forEach { axis in
-            if (corner.rawValue >> axis) & 1 == 1 { lattice[axis] = cell[axis] &+ 1 }
+            if (Int(bitPattern: corner) >> axis) & 1 == 1 { lattice[axis] = cell[axis] &+ 1 }
         }
         return lattice
     }
