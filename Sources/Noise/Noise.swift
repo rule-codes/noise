@@ -88,11 +88,11 @@ extension Noise {
             var axis = 0
             while axis < N {
                 if (corner >> axis) & 1 == 1 {
-                    product += gradient[axis] * (fraction[axis] - 1)
-                    weight *= fade[axis]
+                    product += gradient[Ordinal(UInt(axis))] * (fraction[Ordinal(UInt(axis))] - 1)
+                    weight *= fade[Ordinal(UInt(axis))]
                 } else {
-                    product += gradient[axis] * fraction[axis]
-                    weight *= 1 - fade[axis]
+                    product += gradient[Ordinal(UInt(axis))] * fraction[Ordinal(UInt(axis))]
+                    weight *= 1 - fade[Ordinal(UInt(axis))]
                 }
                 axis += 1
             }
@@ -108,7 +108,7 @@ extension Noise {
     public static func corner(_ corner: Int, of cell: Vector<N, UInt32>) -> Vector<N, UInt32> {
         var lattice = cell
         (0..<N).forEach { axis in
-            if (corner >> axis) & 1 == 1 { lattice[axis] = cell[axis] &+ 1 }
+            if (corner >> axis) & 1 == 1 { lattice[Ordinal(UInt(axis))] = cell[Ordinal(UInt(axis))] &+ 1 }
         }
         return lattice
     }
@@ -117,7 +117,7 @@ extension Noise {
     public func gradient(at lattice: Vector<N, UInt32>) -> Vector<N, Scalar> {
         var counter: InlineArray<2, UInt64> = [0, 0]
         (0..<N).forEach { axis in
-            counter[axis / 2] |= UInt64(lattice[axis]) << UInt64(axis % 2 * 32)
+            counter[axis / 2] |= UInt64(lattice[Ordinal(UInt(axis))]) << UInt64(axis % 2 * 32)
         }
         let own = Threefry.block(key: seed, counter: Threefry.Block(counter[0], counter[1]))
         let key = Threefry.Key(own.first, own.second)

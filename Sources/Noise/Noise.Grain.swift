@@ -41,7 +41,7 @@ extension Noise.Grain {
         let far = Scalar(4_611_686_018_427_387_904 as UInt64)
         var axis = 0
         while axis < N {
-            guard corner[axis] > -far, corner[axis] < far else { return nil }
+            guard corner[Ordinal(UInt(axis))] > -far, corner[Ordinal(UInt(axis))] < far else { return nil }
             axis += 1
         }
         return Point(coordinates: corner)
@@ -55,8 +55,8 @@ extension Noise.Grain {
         var block = Threefry.Block(0, 0)
         var axis = 0
         while axis < N {
-            let first = UInt64(bitPattern: Noise.whole(corner[axis]))
-            let second = axis + 1 < N ? UInt64(bitPattern: Noise.whole(corner[axis + 1])) : 0
+            let first = UInt64(bitPattern: Noise.whole(corner[Ordinal(UInt(axis))]))
+            let second = axis + 1 < N ? UInt64(bitPattern: Noise.whole(corner[Ordinal(UInt(axis + 1))])) : 0
             block = Threefry.block(key: key, counter: Threefry.Block(first, second))
             key = Threefry.Key(block.first, block.second)
             axis += 2

@@ -27,7 +27,7 @@ extension Noise.Cache {
         guard self.seed == seed, let held = self.cell else { return false }
         var axis = 0
         while axis < N {
-            guard held[axis] == cell[axis] else { return false }
+            guard held[Ordinal(UInt(axis))] == cell[Ordinal(UInt(axis))] else { return false }
             axis += 1
         }
         return true
