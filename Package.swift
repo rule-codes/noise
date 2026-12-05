@@ -6,6 +6,7 @@ let package = Package(
     platforms: [.macOS(.v27), .iOS(.v27), .tvOS(.v27), .watchOS(.v27), .visionOS(.v27)],
     products: [.library(name: "Noise", targets: ["Noise"])],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/point", branch: "main"),
         .package(url: "https://github.com/rule-codes/threefry", branch: "main"),
         .package(url: "https://github.com/rule-codes/vector", branch: "main"),
@@ -14,6 +15,7 @@ let package = Package(
         .target(
             name: "Noise",
             dependencies: [
+                .product(name: "Ordinal", package: "ordinal"),
                 .product(name: "Point", package: "point"),
                 .product(name: "Threefry", package: "threefry"),
                 .product(name: "Vector", package: "vector"),
