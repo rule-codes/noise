@@ -107,7 +107,7 @@ extension Noise {
     @inlinable
     public static func corner(_ corner: Ordinal, of cell: Vector<N, UInt32>) -> Vector<N, UInt32> {
         var lattice = cell
-        (0..<N).forEach { axis in
+        for axis in (0..<N) {
             if (Int(bitPattern: corner) >> axis) & 1 == 1 { lattice[Ordinal(UInt(axis))] = cell[Ordinal(UInt(axis))] &+ 1 }
         }
         return lattice
@@ -122,7 +122,7 @@ extension Noise {
     @inlinable
     public func gradient(at lattice: Vector<N, UInt32>) -> Vector<N, Scalar> {
         var counter: InlineArray<2, UInt64> = [0, 0]
-        (0..<N).forEach { axis in
+        for axis in (0..<N) {
             counter[axis / 2] |= UInt64(lattice[Ordinal(UInt(axis))]) << UInt64(axis % 2 * 32)
         }
         let own = Threefry.block(key: seed, counter: Threefry.Block(counter[0], counter[1]))

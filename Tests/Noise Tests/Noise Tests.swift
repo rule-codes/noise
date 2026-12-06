@@ -44,7 +44,7 @@ extension `Noise Tests` {
             let four = Noise<4, Float>(seed: seed)
             var low = 0.0
             var high = 0.0
-            (0..<20_000).forEach { index in
+            for index in (0..<20_000) {
                 let t = Double(index)
                 let a = two.value(at: Point(x: t * 0.0371, y: 50 - t * 0.0113))
                 let b = three.value(at: Point(x: t * 0.0137, y: t * 0.0071 - 3, z: t * 0.0519))
@@ -62,7 +62,7 @@ extension `Noise Tests` {
         @Test
         func `One-dimensional noise attains its bounds only as far as its gradients allow`() {
             let noise = Noise<1, Double>(seed: seed)
-            (-50..<50).forEach { cell in
+            for cell in (-50..<50) {
                 let middle = noise.value(at: Point(x: Double(cell) + 0.5))
                 let left = noise.gradient(at: Vector(x: UInt32(truncatingIfNeeded: cell))).x
                 let right = noise.gradient(at: Vector(x: UInt32(truncatingIfNeeded: cell + 1))).x
@@ -76,9 +76,9 @@ extension `Noise Tests` {
             let one = Noise<1, Double>(seed: seed)
             let three = Noise<3, Double>(seed: seed)
             let four = Noise<4, Float>(seed: seed)
-            (-4...4).forEach { x in
+            for x in (-4...4) {
                 #expect(one.value(at: Point(x: Double(x))) == 0)
-                (-2...2).forEach { y in
+                for y in (-2...2) {
                     for z in [-1_000_000, 0, 7] {
                         #expect(three.value(at: Point(x: Double(x), y: Double(y), z: Double(z))) == 0)
                         #expect(four.value(at: Point([Float(x), Float(y), Float(z), 3])) == 0)
@@ -92,7 +92,7 @@ extension `Noise Tests` {
             let three = Noise<3, Double>(seed: seed)
             let four = Noise<4, Double>(seed: seed)
             var directions = Set<Vector<3, Double>>()
-            (0..<200 as Range<UInt32>).forEach { index in
+            for index in (0..<200 as Range<UInt32>) {
                 let lattice = Vector<3, UInt32>(x: index, y: index &* 31, z: 7 &- index)
                 let gradient = three.gradient(at: lattice)
                 #expect(abs(gradient.dot(gradient) - 1) < 1e-15)
@@ -245,7 +245,7 @@ extension `Noise Tests` {
         func `A share lies within −1 and 1, is one all over a cell, and is 0 where no cell is`() {
             let flat = Noise<2, Float>.Grain(seed: Threefry.Key(3, 9))
             let solid = Noise<4, Double>.Grain(seed: Threefry.Key(3, 9))
-            (0..<300).forEach { step in
+            for step in (0..<300) {
                 let place = Float(step % 17) - 8
                 let share = flat.share(at: Point(x: place, y: Float(step)))
                 #expect(abs(share) <= 1)
