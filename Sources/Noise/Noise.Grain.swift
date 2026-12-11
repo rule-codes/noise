@@ -1,5 +1,4 @@
 extension Noise {
-    /// Grain: space is cut into unit cells, and each has a share of its own, which the seed alone decides.
     public struct Grain {
         public let seed: Threefry.Key
 
@@ -33,8 +32,6 @@ extension Noise.Grain where N == 4 {
 }
 
 extension Noise.Grain {
-    /// The cell that holds a point, by its corner nearest −∞: whole numbers. It is nil for a point with a coordinate
-    /// that is not finite or lies 2⁶² or more from the origin.
     @inlinable
     public func cell(at point: Point<N, Scalar>) -> Point<N, Scalar>? {
         let corner: Vector<N, Scalar> = point.coordinates.map { $0.rounded(.down) }
@@ -47,7 +44,6 @@ extension Noise.Grain {
         return Point(coordinates: corner)
     }
 
-    /// The share of a cell, from −1 to 1: the mean of two even draws from −1 to 1, so shares near 0 are the most common.
     @inlinable
     public func share(of cell: Point<N, Scalar>) -> Scalar {
         let corner = cell.coordinates
@@ -65,7 +61,6 @@ extension Noise.Grain {
         return units.first + units.second - 1
     }
 
-    /// The share of the cell that holds a point, and 0 where no cell does.
     @inlinable
     public func share(at point: Point<N, Scalar>) -> Scalar {
         guard let cell = cell(at: point) else { return 0 }

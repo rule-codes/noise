@@ -13,19 +13,16 @@ extension Noise where N == 1 {
     @inlinable
     public init(seed: Threefry.Key) { self.init(dimensioned: seed) }
 
-    /// Evaluates 1D gradient noise at `coordinate`.
     @inlinable
     public func value(at coordinate: Scalar) -> Scalar {
         value(at: Point<1, Scalar>([coordinate]))
     }
 
-    /// Evaluates 1D gradient noise at `coordinate`, through `cache`.
     @inlinable
     public func value(at coordinate: Scalar, cache: inout Cache) -> Scalar {
         value(at: Point<1, Scalar>([coordinate]), cache: &cache)
     }
 
-    /// A weighted three-octave sum (fractional Brownian motion) at `coordinate`.
     @inlinable
     public func wave(at coordinate: Scalar) -> Scalar {
         var wave = Noise<1, Scalar>.Wave(self)
@@ -66,8 +63,6 @@ extension Noise {
         }
     }
 
-    /// The field's value at a point, from the gradients `gradient` gives for a cell's corners, which are asked for in
-    /// order, the first one first.
     @inlinable
     @inline(__always)
     public func value(
@@ -103,7 +98,6 @@ extension Noise {
         return scaled.isNaN ? .nan : Swift.min(Swift.max(scaled, -1), 1)
     }
 
-    /// The lattice point of a cell's corner: one higher along each axis whose bit is set in `corner`.
     @inlinable
     public static func corner(_ corner: Ordinal, of cell: Vector<N, UInt32>) -> Vector<N, UInt32> {
         var lattice = cell
@@ -146,7 +140,6 @@ extension Noise {
         }
     }
 
-    /// A whole-valued coordinate modulo 2^32. A non-finite one maps to zero; its fraction is NaN.
     @inlinable
     static func wrapped(_ floor: Scalar) -> UInt32 {
         guard floor.isFinite else { return 0 }
@@ -156,8 +149,6 @@ extension Noise {
         return UInt32(truncatingIfNeeded: whole(floor.truncatingRemainder(dividingBy: period)))
     }
 
-    /// A whole value below 2^63 in magnitude as an integer. The standard library converts a `Float` or a `Double` in
-    /// one instruction where the type is written, and bit by bit where it is a type parameter.
     @inlinable
     static func whole(_ value: Scalar) -> Int64 {
         if Scalar.self == Float.self { return Int64(unsafe unsafeBitCast(value, to: Float.self)) }
