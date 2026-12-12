@@ -25,8 +25,7 @@ extension Noise where N == 1 {
 
     @inlinable
     public func wave(at coordinate: Scalar) -> Scalar {
-        var wave = Noise<1, Scalar>.Wave(self)
-        return wave.value(at: coordinate)
+        Noise<1, Scalar>.Wave(self).value(uncached: coordinate)
     }
 }
 
@@ -49,8 +48,7 @@ extension Noise {
 
     @inlinable
     public func value(at point: Point<N, Scalar>) -> Scalar {
-        var cache = Cache()
-        return value(at: point, cache: &cache)
+        value(at: point) { cell, corner in gradient(at: Self.corner(Ordinal(UInt(corner)), of: cell)) }
     }
 
     @inlinable

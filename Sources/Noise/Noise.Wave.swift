@@ -21,6 +21,13 @@ extension Noise.Wave where N == 1 {
     }
 
     @inlinable
+    internal func value(uncached coordinate: Scalar) -> Scalar {
+        0.62 * octaves.0.value(at: Point<1, Scalar>([coordinate]))
+            + 0.28 * octaves.1.value(at: Point<1, Scalar>([coordinate * 2.3 + 11.1]))
+            + 0.10 * octaves.2.value(at: Point<1, Scalar>([coordinate * 5.1 + 3.3]))
+    }
+
+    @inlinable
     public mutating func value(at coordinate: Scalar) -> Scalar {
         0.62 * octaves.0.value(at: Point<1, Scalar>([coordinate]), cache: &caches.0)
             + 0.28 * octaves.1.value(at: Point<1, Scalar>([coordinate * 2.3 + 11.1]), cache: &caches.1)

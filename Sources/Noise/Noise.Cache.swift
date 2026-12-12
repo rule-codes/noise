@@ -35,6 +35,7 @@ extension Noise.Cache {
         self.seed = seed
         self.cell = cell
         gradients.removeAll(keepingCapacity: true)
+        gradients.reserveCapacity(1 << N)
         var corner = 0
         while corner < 1 << N {
             gradients.append(gradient(corner))
