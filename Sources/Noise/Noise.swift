@@ -105,12 +105,6 @@ extension Noise {
         return lattice
     }
 
-    @available(*, deprecated, message: "rewrite: corner(Ordinal(UInt($0)), of: $1)")
-    @inlinable
-    public static func corner(_ corner: Int, of cell: Vector<N, UInt32>) -> Vector<N, UInt32> {
-        Self.corner(Ordinal(UInt(corner)), of: cell)
-    }
-
     @inlinable
     public func gradient(at lattice: Vector<N, UInt32>) -> Vector<N, Scalar> {
         var counter: InlineArray<2, UInt64> = [0, 0]
