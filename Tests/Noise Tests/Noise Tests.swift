@@ -201,6 +201,11 @@ extension `Noise Tests` {
             #expect(flat.value(at: Point(x: 0.3, y: 1.7), cache: &plane) == flat.value(at: Point(x: 0.3, y: 1.7)))
             #expect(flat.value(at: Point(x: 0.4, y: 1.2), cache: &plane) == flat.value(at: Point(x: 0.4, y: 1.2)))
             #expect(flat.value(at: Point(x: .nan, y: 1.2), cache: &plane).isNaN)
+            var line = Noise<1, Double>.Cache()
+            let single = Noise<1, Double>(seed: seed)
+            for coordinate in [0.3, 0.7, -17.625, 4.5] {
+                #expect(single.value(at: coordinate, cache: &line).bitPattern == single.value(at: coordinate).bitPattern)
+            }
         }
     }
 }
@@ -239,6 +244,20 @@ extension `Noise Tests` {
             #expect(grain.share(at: Point(x: 0.125, y: 0.125)).bitPattern == 13_819_737_663_767_960_468)
             #expect(grain.share(at: Point(x: 3.375, y: -1.8125)).bitPattern == 13_823_245_104_484_283_540)
             #expect(grain.share(at: Point(x: -25.25, y: 14.325)).bitPattern == 4_596_420_736_674_907_984)
+        }
+
+        @Test
+        func `A share of an odd dimension is the share of the next dimension in its zero plane`() {
+            let line = Noise<1, Double>.Grain(seed: Threefry.Key(3, 9))
+            let flat = Noise<2, Double>.Grain(seed: Threefry.Key(3, 9))
+            let solid = Noise<3, Double>.Grain(seed: Threefry.Key(3, 9))
+            let deep = Noise<4, Double>.Grain(seed: Threefry.Key(3, 9))
+            for step in (-40..<40) {
+                let x = Double(step) * 1.25
+                #expect(line.share(at: Point([x])) == flat.share(at: Point(x: x, y: 0)))
+                #expect(solid.share(at: Point(x: x, y: 2, z: -3)) == deep.share(at: Point([x, 2, -3, 0])))
+                #expect(line.share(at: Point([x])) != line.share(at: Point([x + 1.25])))
+            }
         }
 
         @Test
