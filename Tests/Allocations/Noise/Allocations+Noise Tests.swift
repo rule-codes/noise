@@ -35,9 +35,15 @@
         }
 
         @Test
-        func `Noise.value(at:cache:)`() {
-            Self.record("Noise.value(at:cache:)", expected: 0) {
+        func `Noise.value(at:cache:) at a coordinate`() {
+            Self.record("Noise.value(at: Scalar, cache: inout Cache)", expected: 0) {
                 Benchmark.consume(Self.line.value(at: 0.3, cache: &Self.lineCache))
+            }
+        }
+
+        @Test
+        func `Noise.value(at:cache:) at a point`() {
+            Self.record("Noise.value(at: Point<N, Scalar>, cache: inout Cache)", expected: 0) {
                 Benchmark.consume(Self.space.value(at: Point(x: 0.3, y: 1.7, z: -2.4), cache: &Self.cache))
             }
         }
