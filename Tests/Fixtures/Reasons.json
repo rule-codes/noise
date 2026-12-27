@@ -1,0 +1,44 @@
+[
+  {
+    "place": "Sources/Noise/Noise.Grain.swift cell index",
+    "digest": "039b2487956eec8e-cd70622d3100a9d3",
+    "claim": "safe",
+    "reason": "The loop runs over cell.indices, and cell is an InlineArray<N, Int64>; the components of a Point<N, Scalar> are an InlineArray of the same N, so every index of the one is an index of the other.",
+    "writer": 9699
+  },
+  {
+    "place": "Sources/Noise/Noise.swift value index",
+    "digest": "5641e1460358fd09-9deb35988cf604c3",
+    "claim": "safe",
+    "reason": "value(at:gradient:) calls this closure with corner 0 first and then each corner below 1 << N. At corner 0 the cache holds the cell or fill runs, and fill is the only code that writes seed and cell and leaves 1 << N gradients; an empty cache has no seed, so holds is false for it.",
+    "writer": 9699
+  },
+  {
+    "place": "Sources/Noise/Noise.swift value index",
+    "digest": "785aa94d3ffc0b35-d082ce3233851481",
+    "claim": "safe",
+    "reason": "The loop runs over fraction.components.indices; fraction and fade are both a Vector<N, Scalar>, whose components are an InlineArray of N elements.",
+    "writer": 9699
+  },
+  {
+    "place": "Sources/Noise/Noise.swift value index",
+    "digest": "1d5547abe47bf243-d082ce3233851481",
+    "claim": "safe",
+    "reason": "The loop runs over fraction.components.indices; fraction and gradient are both a Vector<N, Scalar>, whose components are an InlineArray of N elements.",
+    "writer": 9699
+  },
+  {
+    "place": "Sources/Noise/Noise.swift whole unseen",
+    "digest": "9d1de4581c9f6511-5fe28d0275ced11e",
+    "claim": "safe",
+    "reason": "unsafeBitCast stops only for types of different sizes. The condition in the same line, Scalar.self == Float.self, makes value a Float already. A cast with as? asks the runtime for every number.",
+    "writer": 9699
+  },
+  {
+    "place": "Sources/Noise/Noise.swift whole unseen",
+    "digest": "ef43ce02da35e180-5fe28d0275ced11e",
+    "claim": "safe",
+    "reason": "unsafeBitCast stops only for types of different sizes. The condition in the same line, Scalar.self == Double.self, makes value a Double already. A cast with as? asks the runtime for every number.",
+    "writer": 9699
+  }
+]

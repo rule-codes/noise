@@ -9,12 +9,6 @@
         static let plane = Noise<2, Double>(seed: key)
         static let space = Noise<3, Double>(seed: key)
         static let grain = Noise<2, Double>.Grain(seed: key)
-        // SAFETY: Only the serialized counted tests below read and write these.
-        nonisolated(unsafe) static var cache = Noise<3, Double>.Cache()
-        // SAFETY: Only the serialized counted tests below read and write these.
-        nonisolated(unsafe) static var lineCache = Noise<1, Double>.Cache()
-        // SAFETY: Only the serialized counted tests below read and write these.
-        nonisolated(unsafe) static var wave = Noise<1, Double>.Wave(line)
 
         @Test
         func `Noise.init(seed:)`() {
@@ -36,15 +30,17 @@
 
         @Test
         func `Noise.value(at:cache:) at a coordinate`() {
+            var cache = Noise<1, Double>.Cache()
             Self.record("Noise.value(at: Scalar, cache: inout Cache)", expected: 0) {
-                Benchmark.consume(Self.line.value(at: 0.3, cache: &Self.lineCache))
+                Benchmark.consume(Self.line.value(at: 0.3, cache: &cache))
             }
         }
 
         @Test
         func `Noise.value(at:cache:) at a point`() {
+            var cache = Noise<3, Double>.Cache()
             Self.record("Noise.value(at: Point<N, Scalar>, cache: inout Cache)", expected: 0) {
-                Benchmark.consume(Self.space.value(at: Point(x: 0.3, y: 1.7, z: -2.4), cache: &Self.cache))
+                Benchmark.consume(Self.space.value(at: Point(x: 0.3, y: 1.7, z: -2.4), cache: &cache))
             }
         }
 
@@ -84,7 +80,8 @@
 
         @Test
         func `Noise.Wave.value(at:)`() {
-            Self.record("Noise.Wave.value(at:)", expected: 0) { Benchmark.consume(Self.wave.value(at: 0.3)) }
+            var wave = Noise<1, Double>.Wave(Self.line)
+            Self.record("Noise.Wave.value(at:)", expected: 0) { Benchmark.consume(wave.value(at: 0.3)) }
         }
 
         @Test

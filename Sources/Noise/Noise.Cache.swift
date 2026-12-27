@@ -21,13 +21,7 @@ extension Noise.Cache: Sendable where Scalar: Sendable {}
 extension Noise.Cache {
     @inlinable
     internal func holds(_ cell: Vector<N, UInt32>, of seed: Threefry.Key) -> Bool {
-        guard self.seed == seed, let held = self.cell else { return false }
-        var axis = 0
-        while axis < N {
-            guard held.components[axis] == cell.components[axis] else { return false }
-            axis += 1
-        }
-        return true
+        self.seed == seed && self.cell == cell
     }
 
     @inlinable

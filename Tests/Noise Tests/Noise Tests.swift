@@ -177,6 +177,42 @@ extension `Noise Tests` {
         }
 
         @Test
+        func `The cell of a coordinate past every Int64 is its floor modulo two to the thirty-second`() {
+            let noise = Noise<1, Double>(seed: seed)
+            func cell(_ coordinate: Double) -> UInt32 {
+                var found: UInt32 = 0
+                _ = noise.value(at: Point(x: coordinate)) { cell, _ in
+                    found = cell.x
+                    return Vector([0])
+                }
+                return found
+            }
+            #expect(cell(-0.5) == .max)
+            #expect(cell(0x1p63 + 10_240) == 10_240)
+            #expect(cell(-0x1p63 - 10_240) == 0 &- 10_240)
+            #expect(cell(0x1p62 + 1024) == 1024)
+            #expect(cell(.infinity) == 0)
+            #expect(cell(.nan) == 0)
+        }
+
+        #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+            @Test
+            func `A field of half precision has unit gradients and varies within minus one and one`() {
+                let noise = Noise<2, Float16>(seed: seed)
+                var values = Set<Float16>()
+                for step in (0..<200) {
+                    let gradient = noise.gradient(at: Vector(x: UInt32(step), y: 7))
+                    #expect(abs(gradient.dot(gradient) - 1) < 0.01)
+                    let value = noise.value(at: Point(x: Float16(step) * 0.375, y: 1.75))
+                    #expect(value >= -1 && value <= 1)
+                    values.insert(value)
+                }
+                #expect(values.count > 50)
+                #expect(noise.value(at: Point(x: 3, y: 4)) == 0)
+            }
+        #endif
+
+        @Test
         func `Noise values are hashable and sendable`() {
             func requireSendable<T: Sendable>(_ value: T) {}
             let noise = Noise<4, Float>(seed: seed)
@@ -276,5 +312,35 @@ extension `Noise Tests` {
             #expect(flat.share(at: Point(x: .nan, y: 0)) == 0)
             #expect(flat.share(at: Point(x: 0, y: 0x1p62)) == 0)
         }
+
+        @Test
+        func `A cell is the whole numbers below a point, up to two to the sixty-second either way`() {
+            let grain = Noise<2, Double>.Grain(seed: Threefry.Key(3, 9))
+            #expect(grain.cell(at: Point(x: 3.375, y: -1.8125)) == Point<2, Int64>(x: 3, y: -2))
+            let edge: Int64 = 1 << 62 - 512
+            #expect(grain.cell(at: Point(x: 0x1p62 - 512, y: 512 - 0x1p62)) == Point<2, Int64>(x: edge, y: -edge))
+            for coordinate in [0x1p62, -0x1p62, 1e300, -1e300, .infinity, -.infinity, .nan] {
+                #expect(grain.cell(at: Point(x: coordinate, y: 0)) == nil)
+                #expect(grain.cell(at: Point(x: 0, y: coordinate)) == nil)
+            }
+        }
+
+        @Test
+        func `Every cell has a share, the outermost ones included`() {
+            let grain = Noise<2, Double>.Grain(seed: Threefry.Key(3, 9))
+            #expect(grain.share(of: Point(x: 3, y: -2)) == grain.share(at: Point(x: 3.375, y: -1.8125)))
+            for cell in [Point<2, Int64>(x: .min, y: .max), Point(x: .max, y: .min), Point(x: 0, y: 1 << 62)] {
+                #expect(abs(grain.share(of: cell)) <= 1)
+            }
+        }
+
+        #if !((os(macOS) || targetEnvironment(macCatalyst)) && arch(x86_64))
+            @Test
+            func `A grain of half precision differs from cell to cell`() {
+                let grain = Noise<1, Float16>.Grain(seed: Threefry.Key(3, 9))
+                #expect(grain.share(at: Point([3.5])) == grain.share(of: Point([3])))
+                #expect(grain.share(at: Point([3.5])) != grain.share(at: Point([4.5])))
+            }
+        #endif
     }
 }
