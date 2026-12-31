@@ -4,12 +4,16 @@ Use this package when you need a smooth pseudo-random field: a value at every po
 
 Class: atom.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
 - `.package(url: "https://github.com/rule-codes/noise", branch: "main")`
 - `.product(name: "Noise", package: "noise")`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
 
 ## Products
 
